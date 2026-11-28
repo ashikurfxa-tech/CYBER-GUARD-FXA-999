@@ -1,51 +1,39 @@
 
 #!/data/data/com.termux/files/usr/bin/bash
 
-# CYBERFXA INSTALLER
-
 clear
 
 echo "=================================="
 echo "       CYBERFXA INSTALLER"
 echo "=================================="
 
-if ! command -v python >/dev/null 2>&1; then
-    echo "[+] Installing Python..."
-    pkg install python -y || exit 1
-fi
+pkg update -y || exit 1
+pkg install python -y || exit 1
 
-echo "[+] Updating packages..."
-pkg update -y
+PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
+BIN_DIR="$HOME/.local/bin"
 
-echo "[+] Installing dependencies..."
-python -m pip install --upgrade pip
+mkdir -p "$BIN_DIR"
 
-echo "[+] Setting permissions..."
-chmod +x cyberfxa.py
+chmod +x "$PROJECT_DIR/cyberfxa.py"
 
-echo "[+] Creating launcher..."
-
-mkdir -p "$HOME/.local/bin"
-
-cat > "$HOME/.local/bin/cyberfxa" <<'EOF'
+cat > "$BIN_DIR/cyberfxa" <<EOF
 #!/data/data/com.termux/files/usr/bin/bash
-python "$HOME/Cyberfxa/cyberfxa.py" "$@"
+exec python "$PROJECT_DIR/cyberfxa.py" "\$@"
 EOF
 
-chmod +x "$HOME/.local/bin/cyberfxa"
+chmod +x "$BIN_DIR/cyberfxa"
 
-if ! grep -q 'HOME/.local/bin' "$HOME/.bashrc" 2>/dev/null; then
+touch "$HOME/.bashrc"
+
+if ! grep -qF 'export PATH="$HOME/.local/bin:$PATH"' "$HOME/.bashrc"; then
     echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
 fi
 
+export PATH="$BIN_DIR:$PATH"
+
 echo ""
-echo "=================================="
-echo "      INSTALLATION COMPLETE"
-echo "=================================="
-echo "Restart Termux or run:"
-echo 'source ~/.bashrc'
+echo "CYBERFXA INSTALLATION COMPLETE"
 echo ""
-echo "Usage:"
-echo "cyberfxa -u username"
-echo "cyberfxa --help"
+echo "Run: cyberfxa -u username"
 echo "=================================="
