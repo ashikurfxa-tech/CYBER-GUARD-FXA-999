@@ -1,14 +1,16 @@
 
 #!/data/data/com.termux/files/usr/bin/bash
 
+set -e
+
 clear
 
 echo "=================================="
 echo "       CYBERFXA INSTALLER"
 echo "=================================="
 
-pkg update -y || exit 1
-pkg install python -y || exit 1
+pkg update -y
+pkg install python -y
 
 PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
 BIN_DIR="$HOME/.local/bin"
@@ -26,14 +28,15 @@ chmod +x "$BIN_DIR/cyberfxa"
 
 touch "$HOME/.bashrc"
 
-if ! grep -qF 'export PATH="$HOME/.local/bin:$PATH"' "$HOME/.bashrc"; then
+if ! grep -qF '.local/bin' "$HOME/.bashrc"; then
     echo 'export PATH="$HOME/.local/bin:$PATH"' >> "$HOME/.bashrc"
 fi
 
 export PATH="$BIN_DIR:$PATH"
 
 echo ""
-echo "CYBERFXA INSTALLATION COMPLETE"
-echo ""
-echo "Run: cyberfxa -u username"
+echo "=================================="
+echo " CYBERFXA INSTALLATION COMPLETE"
+echo "=================================="
+echo "Run: cyberfxa"
 echo "=================================="
