@@ -1,355 +1,216 @@
-#!/usr/bin/env python3
-# ============================================================
-# CYBERFXA - CYBER GUARD FXA 999
-# Public Profile Username Checker
-# Developer: ASHIKUR FXA
-# Platform: Termux / Linux
-# ============================================================
 
 import os
+import re
 import sys
 import time
-import threading
+import requests
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from urllib.parse import quote, urlencode
+from urllib.parse import quote
 
-try:
-    import requests
-except ImportError:
-    print("[-] requests is not installed.")
-    print("[+] Install: pip install requests")
-    sys.exit(1)
-
-
-# -------------------- COLORS --------------------
+# CYBERFXA - Public Profile URL Checker
+# Only for your own or authorized usernames.
 
 RESET = "\033[0m"
-RED = "\033[91m"
-GREEN = "\033[92m"
-YELLOW = "\033[93m"
-BLUE = "\033[94m"
-MAGENTA = "\033[95m"
-CYAN = "\033[96m"
-WHITE = "\033[97m"
 BOLD = "\033[1m"
+CYAN = "\033[96m"
+BLUE = "\033[94m"
+GREEN = "\033[92m"
+RED = "\033[91m"
+YELLOW = "\033[93m"
+WHITE = "\033[97m"
+MAGENTA = "\033[95m"
 
-
-# -------------------- CONFIGURATION --------------------
-
-DEVELOPER = "ASHIKUR FXA"
-TOOL_NAME = "CYBERFXA"
-TIMEOUT = 12
+TIMEOUT = 10
 MAX_WORKERS = 5
 
-HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Linux; Android 14) "
-        "AppleWebKit/537.36 Chrome/120.0.0.0 "
-        "Mobile Safari/537.36"
-    )
-}
-
-
-# -------------------- PLATFORMS --------------------
-
 PLATFORMS = [
-    ("Facebook", "https://www.facebook.com/{u}"),
-    ("Instagram", "https://www.instagram.com/{u}/"),
-    ("TikTok", "https://www.tiktok.com/@{u}"),
-    ("YouTube", "https://www.youtube.com/@{u}"),
-    ("Twitter/X", "https://x.com/{u}"),
-    ("GitHub", "https://github.com/{u}"),
-    ("Reddit", "https://www.reddit.com/user/{u}/"),
-    ("Pinterest", "https://www.pinterest.com/{u}/"),
-    ("LinkedIn", "https://www.linkedin.com/in/{u}/"),
-    ("Snapchat", "https://www.snapchat.com/add/{u}"),
-    ("Telegram", "https://t.me/{u}"),
-    ("Medium", "https://medium.com/@{u}"),
-    ("Twitch", "https://www.twitch.tv/{u}"),
-    ("SoundCloud", "https://soundcloud.com/{u}"),
-    ("GitLab", "https://gitlab.com/{u}"),
-    ("Codeberg", "https://codeberg.org/{u}"),
-    ("Behance", "https://www.behance.net/{u}"),
-    ("Dribbble", "https://dribbble.com/{u}"),
-    ("Vimeo", "https://vimeo.com/{u}"),
-    ("Flickr", "https://www.flickr.com/people/{u}/"),
-    ("Spotify", "https://open.spotify.com/user/{u}"),
-    ("Roblox", "https://www.roblox.com/search/users?keyword={u}"),
-    ("Steam", "https://steamcommunity.com/id/{u}"),
-    ("Patreon", "https://www.patreon.com/{u}"),
-    ("Linktree", "https://linktr.ee/{u}"),
-    ("Quora", "https://www.quora.com/profile/{u}"),
-    ("Wattpad", "https://www.wattpad.com/user/{u}"),
-    ("DeviantArt", "https://www.deviantart.com/{u}"),
-    ("Bitbucket", "https://bitbucket.org/{u}/"),
-    ("About.me", "https://about.me/{u}"),
+    ("Facebook", "https://www.facebook.com/{}"),
+    ("Instagram", "https://www.instagram.com/{}/"),
+    ("TikTok", "https://www.tiktok.com/@{}"),
+    ("X / Twitter", "https://x.com/{}"),
+    ("GitHub", "https://github.com/{}"),
+    ("Reddit", "https://www.reddit.com/user/{}/"),
+    ("Pinterest", "https://www.pinterest.com/{}/"),
+    ("Twitch", "https://www.twitch.tv/{}"),
+    ("YouTube", "https://www.youtube.com/@{}"),
+    ("Telegram", "https://t.me/{}"),
+
+    ("Snapchat", "https://www.snapchat.com/add/{}"),
+    ("Medium", "https://medium.com/@{}"),
+    ("Steam", "https://steamcommunity.com/id/{}"),
+    ("SoundCloud", "https://soundcloud.com/{}"),
+    ("Vimeo", "https://vimeo.com/{}"),
+    ("Behance", "https://www.behance.net/{}"),
+    ("Dribbble", "https://dribbble.com/{}"),
+    ("DeviantArt", "https://www.deviantart.com/{}"),
+    ("Flickr", "https://www.flickr.com/people/{}/"),
+    ("Keybase", "https://keybase.io/{}"),
+
+    ("Patreon", "https://www.patreon.com/{}"),
+    ("About.me", "https://about.me/{}"),
+    ("Kaggle", "https://www.kaggle.com/{}"),
+    ("Replit", "https://replit.com/@{}"),
+    ("CodePen", "https://codepen.io/{}"),
+    ("Product Hunt", "https://www.producthunt.com/@{}"),
+    ("Hacker News", "https://news.ycombinator.com/user?id={}"),
+    ("WordPress", "https://wordpress.com/{}"),
+    ("Linktree", "https://linktr.ee/{}"),
+    ("Mixcloud", "https://www.mixcloud.com/{}/"),
 ]
 
 
-# -------------------- TERMINAL --------------------
+def clear():
+    os.system("clear")
 
-def clear_screen():
-    os.system("clear" if os.name != "nt" else "cls")
+
+def line(char="─", width=76):
+    print(CYAN + char * width + RESET)
 
 
 def banner():
-    print(CYAN + BOLD + r"""
-   ____ __   __ ____  _____ ____  _____ _  __
-  / ___|\ \ / /| __ )| ____|  _ \| ____| |/ /
- | |     \ V / |  _ \|  _| | |_) |  _| | ' /
- | |___   | |  | |_) | |___|  _ <| |___| . \
-  \____|  |_|  |____/|_____|_| \_\_____|_|\_\
-""" + RESET)
+    clear()
+    print(CYAN + BOLD)
+    print(r"""
+   ██████╗██╗   ██╗██████╗ ███████╗██████╗
+  ██╔════╝╚██╗ ██╔╝██╔══██╗██╔════╝██╔══██╗
+  ██║      ╚████╔╝ ██████╔╝█████╗  ██████╔╝
+  ██║       ╚██╔╝  ██╔══██╗██╔══╝  ██╔══██╗
+  ╚██████╗   ██║   ██████╔╝███████╗██║  ██║
+   ╚═════╝   ╚═╝   ╚═════╝ ╚══════╝╚═╝  ╚═╝
+""")
+    print(WHITE + BOLD + "              C Y B E R F X A   9 9 9" + RESET)
+    print(MAGENTA + "          PUBLIC USERNAME PROFILE CHECKER" + RESET)
+    print(YELLOW + "                 DEVELOPER: ASHIKUR FXA" + RESET)
+    line()
 
-    print(GREEN + "       CYBER GUARD FXA 999" + RESET)
-    print(YELLOW + "       PUBLIC PROFILE CHECKER" + RESET)
-    print(WHITE + "       Developer: " + CYAN + DEVELOPER + RESET)
-    print(CYAN + "  " + "═" * 65 + RESET)
 
+def make_menu():
+    print(CYAN + BOLD + "  SELECT A PLATFORM" + RESET)
+    line()
 
-# -------------------- PLATFORM MENU --------------------
-
-def show_platforms():
-    print()
-    print(CYAN + BOLD + "  AVAILABLE PLATFORMS" + RESET)
-    print(CYAN + "  " + "─" * 65 + RESET)
-
-    columns = [PLATFORMS[0:10],
-               PLATFORMS[10:20],
-               PLATFORMS[20:30]]
-
+    # Three columns, each containing exactly ten sequential numbers.
     for row in range(10):
-        line = ""
+        a = row
+        b = row + 10
+        c = row + 20
 
-        for column in columns:
-            name, _ = column[row]
-            index = PLATFORMS.index(column[row]) + 1
+        left = f"[{a + 1:02d}] {PLATFORMS[a][0]}"
+        middle = f"[{b + 1:02d}] {PLATFORMS[b][0]}"
+        right = f"[{c + 1:02d}] {PLATFORMS[c][0]}"
 
-            item = (
-                YELLOW + f"[{index:02d}] " +
-                GREEN + name
-            )
-
-            line += item + RESET
-            line += " " * max(2, 25 - len(name))
-
-        print("  " + line)
-
-    print(CYAN + "  " + "─" * 65 + RESET)
-    print(GREEN + "  [00] " + WHITE + "All Platforms (Scan All)" + RESET)
-    print(RED + "  [99] " + WHITE + "Exit" + RESET)
-    print(CYAN + "  " + "═" * 65 + RESET)
-
-
-# -------------------- LOADING ANIMATION --------------------
-
-def loading(message="Checking public profiles"):
-    symbols = ["|", "/", "-", "\\"]
-
-    for i in range(12):
-        sys.stdout.write(
-            "\r" + CYAN + "[+] " + WHITE +
-            message + " " + YELLOW +
-            symbols[i % len(symbols)] + RESET
+        print(
+            f"  {GREEN}{left:<23}{RESET}"
+            f"{CYAN}{middle:<23}{RESET}"
+            f"{YELLOW}{right}{RESET}"
         )
-        sys.stdout.flush()
-        time.sleep(0.12)
 
-    sys.stdout.write("\r" + " " * 75 + "\r")
-    sys.stdout.flush()
+    line()
+    print(f"  {MAGENTA}[00] ALL PLATFORMS{RESET}")
+    print(f"  {RED}[99] EXIT{RESET}")
+    line()
 
 
-# -------------------- PROFILE CHECKER --------------------
+def check_profile(item, username):
+    name, template = item
+    url = template.format(quote(username, safe=""))
 
-def check_profile(platform):
-    name, template = platform
-
-    username = quote(TARGET_USERNAME, safe="")
-    url = template.format(u=username)
+    headers = {
+        "User-Agent": "Mozilla/5.0 (compatible; CYBERFXA/1.0)"
+    }
 
     try:
         response = requests.get(
             url,
-            headers=HEADERS,
+            headers=headers,
             timeout=TIMEOUT,
             allow_redirects=True,
-            stream=True
         )
 
-        status = response.status_code
-        final_url = response.url
-        response.close()
+        # HTTP status alone cannot reliably confirm a profile.
+        if response.status_code == 404:
+            return name, "UNKNOWN", url
 
-        if status == 200:
-            return {
-                "platform": name,
-                "status": "FOUND",
-                "url": final_url
-            }
+        if response.status_code == 200:
+            return name, "REVIEW", url
 
-        elif status == 404:
-            return {
-                "platform": name,
-                "status": "NOT FOUND",
-                "url": url
-            }
+        return name, "UNKNOWN", url
 
-        else:
-            return {
-                "platform": name,
-                "status": "UNKNOWN",
-                "url": url,
-                "code": status
-            }
-
-    except requests.exceptions.Timeout:
-        return {
-            "platform": name,
-            "status": "UNKNOWN",
-            "url": url,
-            "error": "Timeout"
-        }
-
-    except requests.exceptions.RequestException:
-        return {
-            "platform": name,
-            "status": "UNKNOWN",
-            "url": url,
-            "error": "Connection error"
-        }
+    except requests.RequestException:
+        return name, "UNKNOWN", url
 
 
-# -------------------- RESULTS --------------------
+def scan(selected):
+    username = input(
+        f"\n{CYAN}[?] Enter username: {RESET}"
+    ).strip().lstrip("@")
 
-def show_result(result):
-    name = result["platform"]
-    status = result["status"]
+    if not re.fullmatch(r"[A-Za-z0-9_.-]{1,50}", username):
+        print(RED + "\n[!] Invalid username format." + RESET)
+        input("\nPress Enter to continue...")
+        return
 
-    if status == "FOUND":
-        print(
-            GREEN + "[FOUND] " +
-            WHITE + name +
-            RESET
-        )
-        print(CYAN + "         " + result["url"] + RESET)
+    print(YELLOW + "\n[!] Authorization confirmation" + RESET)
+    print(WHITE + "Only check your own username or one you are authorized to check." + RESET)
+    confirm = input(f"{CYAN}[?] Continue? (y/n): {RESET}").strip().lower()
 
-    elif status == "NOT FOUND":
-        print(
-            RED + "[NOT FOUND] " +
-            WHITE + name +
-            RESET
-        )
+    if confirm != "y":
+        print(YELLOW + "\n[!] Scan cancelled." + RESET)
+        time.sleep(1)
+        return
 
-    else:
-        detail = result.get("error", result.get("code", "Unavailable"))
-
-        print(
-            YELLOW + "[UNKNOWN] " +
-            WHITE + name +
-            YELLOW + f" ({detail})" +
-            RESET
-        )
-
-
-# -------------------- SCAN ENGINE --------------------
-
-def run_scan(platforms):
-    global TARGET_USERNAME
-
-    print()
-    print(CYAN + "  Target Username: " + WHITE + TARGET_USERNAME)
-    print(CYAN + "  Platforms: " + WHITE + str(len(platforms)))
-    print(CYAN + "  " + "─" * 55 + RESET)
-    print()
+    print(CYAN + f"\n[+] Checking public profile URLs for: {username}" + RESET)
+    line()
 
     results = []
 
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
         futures = [
-            executor.submit(check_profile, platform)
-            for platform in platforms
+            executor.submit(check_profile, item, username)
+            for item in selected
         ]
 
-        stop_animation = threading.Event()
+        for future in as_completed(futures):
+            result = future.result()
+            results.append(result)
+            print(f"{BLUE}[*] Checked: {result[0]}{RESET}")
 
-        def animate():
-            symbols = ["|", "/", "-", "\\"]
-            i = 0
+    line()
+    print(WHITE + BOLD + "                 SCAN RESULTS" + RESET)
+    line()
 
-            while not stop_animation.is_set():
-                sys.stdout.write(
-                    "\r" + CYAN +
-                    "[+] Checking public profile URLs " +
-                    YELLOW + symbols[i % 4] + RESET
-                )
-                sys.stdout.flush()
-                i += 1
-                stop_animation.wait(0.15)
+    # Keep the original menu order in the results.
+    order = {item[0]: i for i, item in enumerate(PLATFORMS)}
+    results.sort(key=lambda x: order.get(x[0], 999))
 
-            sys.stdout.write("\r" + " " * 70 + "\r")
-            sys.stdout.flush()
+    for name, status, url in results:
+        if status == "REVIEW":
+            label = YELLOW + "REVIEW" + RESET
+        else:
+            label = MAGENTA + "UNKNOWN" + RESET
 
-        animation_thread = threading.Thread(target=animate)
-        animation_thread.start()
+        print(f"  {WHITE}{name:<18}{RESET} {label}")
+        print(f"  {CYAN}{url}{RESET}")
 
-        try:
-            for future in as_completed(futures):
-                results.append(future.result())
-        finally:
-            stop_animation.set()
-            animation_thread.join()
+    line()
+    print(YELLOW + "NOTE: REVIEW means the URL responded with HTTP 200." + RESET)
+    print(YELLOW + "It does NOT prove that the account exists." + RESET)
+    print(YELLOW + "UNKNOWN means the result could not be verified." + RESET)
+    print(WHITE + "The same username on two sites does not prove the same person." + RESET)
+    line()
+    input("\nPress Enter to return to main menu...")
 
-    results.sort(
-        key=lambda item: next(
-            i for i, platform in enumerate(PLATFORMS)
-            if platform[0] == item["platform"]
-        )
-    )
-
-    print()
-    print(CYAN + BOLD + "  SCAN RESULTS" + RESET)
-    print(CYAN + "  " + "─" * 55 + RESET)
-
-    for result in results:
-        show_result(result)
-
-    found = sum(r["status"] == "FOUND" for r in results)
-    missing = sum(r["status"] == "NOT FOUND" for r in results)
-    unknown = sum(r["status"] == "UNKNOWN" for r in results)
-
-    print()
-    print(CYAN + "  " + "─" * 55 + RESET)
-    print(GREEN + f"  FOUND     : {found}" + RESET)
-    print(RED + f"  NOT FOUND : {missing}" + RESET)
-    print(YELLOW + f"  UNKNOWN   : {unknown}" + RESET)
-    print(CYAN + "  " + "─" * 55 + RESET)
-
-    print()
-    print(YELLOW + "  Note: HTTP results do not verify account ownership.")
-    print("  Some platforms may block or redirect automated requests." + RESET)
-
-
-# -------------------- MAIN MENU --------------------
 
 def main():
-    global TARGET_USERNAME
-
     while True:
-        clear_screen()
         banner()
-        show_platforms()
+        make_menu()
 
-        try:
-            choice = input(
-                CYAN + "\n[+] Choose an option: " + WHITE
-            ).strip()
-
-        except (KeyboardInterrupt, EOFError):
-            print(RED + "\n[!] Exiting CYBERFXA." + RESET)
-            break
+        choice = input(
+            f"\n{GREEN}[+] Choose an option: {RESET}"
+        ).strip()
 
         if choice == "99":
-            print(GREEN + "\n[+] Thanks for using CYBERFXA!" + RESET)
+            print(YELLOW + "\nGoodbye!" + RESET)
             break
 
         if choice == "00":
@@ -359,48 +220,16 @@ def main():
             selected = [PLATFORMS[int(choice) - 1]]
 
         else:
-            print(RED + "\n[-] Invalid option. Try again." + RESET)
-            time.sleep(1.5)
+            print(RED + "\n[!] Invalid selection." + RESET)
+            time.sleep(1)
             continue
 
-        loading("Preparing checker")
+        scan(selected)
 
-        print()
-        try:
-            TARGET_USERNAME = input(
-                YELLOW + "[?] Enter Target Username: " + WHITE
-            ).strip()
-
-        except (KeyboardInterrupt, EOFError):
-            continue
-
-        if (
-            not TARGET_USERNAME
-            or len(TARGET_USERNAME) > 100
-            or "/" in TARGET_USERNAME
-            or "\\" in TARGET_USERNAME
-            or any(ord(c) < 32 for c in TARGET_USERNAME)
-        ):
-            print(RED + "\n[-] Invalid username." + RESET)
-            time.sleep(1.5)
-            continue
-
-        run_scan(selected)
-
-        try:
-            input(
-                CYAN + "\n[+] Press ENTER to return to main menu..." +
-                RESET
-            )
-        except (KeyboardInterrupt, EOFError):
-            pass
-
-
-# -------------------- START --------------------
 
 if __name__ == "__main__":
     try:
         main()
     except KeyboardInterrupt:
-        print(RED + "\n[!] Program interrupted." + RESET)
+        print(RED + "\n\n[!] Program stopped." + RESET)
         sys.exit(0)
