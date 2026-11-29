@@ -5,26 +5,22 @@
 </p><p align="center">
   **PUBLIC PROFILE USERNAME CHECKER**
 </p><p align="center">
-  <img src="https://img.shields.io/badge/Python-3-blue?style=flat-square&logo=python">
-  <img src="https://img.shields.io/badge/Platform-Termux-green?style=flat-square&logo=android">
-  <img src="https://img.shields.io/badge/License-MIT-yellow?style=flat-square">
-  <img src="https://img.shields.io/badge/Status-Open%20Source-brightgreen?style=flat-square">
-</p><p align="center">
-  **Developed by ASHIKUR FXA**
+  ![Python](https://img.shields.io/badge/Python-3-blue)
+  ![Termux](https://img.shields.io/badge/Platform-Termux-green)
+  ![License](https://img.shields.io/badge/License-MIT-yellow)
+  ![Open Source](https://img.shields.io/badge/Open%20Source-Yes-brightgreen)
 </p>---
 
-📌 ABOUT
+📌 ABOUT PROJECT
 
 CYBERFXA is a Python-based public username profile checker designed for Termux and Linux.
 
-It checks publicly accessible profile URLs across multiple supported platforms and displays their HTTP-based status.
-
-✨ Features
+FEATURES
 
 - Multi-platform username checking
 - Simple command-line interface
-- Termux and Linux support
-- Lightweight Python implementation
+- Termux compatibility
+- Lightweight Python tool
 - Easy installation
 - Open-source project
 
@@ -48,19 +44,15 @@ No.| Platform
 
 📱 REQUIREMENTS
 
-Before installation, make sure you have:
-
-1. Android device
-2. Termux application
-3. Active internet connection
+1. Android Device
+2. Termux Application
+3. Internet Connection
 4. Git
 5. Python 3
 
 ---
 
 🚀 INSTALLATION
-
-Follow these steps one by one.
 
 1. Update Termux
 
@@ -95,7 +87,7 @@ python cyberfxa.py
 
 ⚡ QUICK INSTALLATION
 
-You can also install the project using these commands:
+Copy and run the commands below:
 
 pkg update -y
 pkg install git python -y
@@ -108,21 +100,29 @@ python cyberfxa.py
 
 🖥️ USAGE
 
-1. Open Termux.
-2. Enter the CYBERFXA project directory.
-3. Start the Python script.
-4. Enter the username when prompted.
-5. Review the returned public profile status.
+1. Open Termux
 
-Run Command
+2. Enter Project Directory
+
+cd CYBER-GUARD-FXA-999
+
+3. Start CYBERFXA
 
 python cyberfxa.py
 
+4. Enter Username
+
+Enter the username when the program asks for it.
+
+5. Check Results
+
+Review the public profile URL status returned by the tool.
+
 ---
 
-🔄 UPDATE CYBERFXA
+🔄 UPDATE TOOL
 
-To get the latest repository changes:
+To get the latest version:
 
 cd CYBER-GUARD-FXA-999
 git pull
@@ -145,35 +145,31 @@ CYBER-GUARD-FXA-999/
 
 ---
 
-🔐 PRIVACY & RESPONSIBLE USE
+🔐 PRIVACY & SECURITY
 
-CYBERFXA is designed for checking publicly accessible profile URLs.
+- No password collection
+- No account login
+- No private profile access
+- No security bypass
+- No identity verification
 
-- Does not collect account passwords.
-- Does not log in to user accounts.
-- Does not access private profiles.
-- Does not bypass platform security.
-- Does not verify real-world identity.
-
-Always respect platform rules and user privacy.
+Use this tool responsibly and respect platform privacy.
 
 ---
 
 ⚠️ DISCLAIMER
 
-This project is provided for educational and informational purposes.
+This project is intended for educational and informational purposes.
 
-HTTP responses may vary because of rate limits, platform restrictions, redirects, or network conditions. A FOUND result does not prove account ownership or identity.
-
-The developer is not responsible for misuse of this project.
+HTTP responses may vary due to platform restrictions, redirects, rate limits, or network conditions. A FOUND result does not prove account ownership or identity.
 
 ---
 
 📜 LICENSE
 
-This project is released under the MIT License.
+This project is licensed under the MIT License.
 
-See the "LICENSE" (LICENSE) file for details.
+See "LICENSE" (LICENSE) for details.
 
 ---
 
@@ -183,7 +179,7 @@ ASHIKUR FXA
 
 GitHub Repository:
 
-"CYBER-GUARD-FXA-999" (https://github.com/ashikurfxa-tech/CYBER-GUARD-FXA-999)
+https://github.com/ashikurfxa-tech/CYBER-GUARD-FXA-999
 
 ---
 
