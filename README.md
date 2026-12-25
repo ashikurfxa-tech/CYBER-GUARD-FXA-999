@@ -20,7 +20,7 @@
 [![Purpose](https://img.shields.io/badge/Purpose-Educational%20Only-red?style=for-the-badge)](https://github.com/ashikurfxa-tech/CYBER-GUARD-FXA-999)
 [![Stars](https://img.shields.io/github/stars/ashikurfxa-tech/CYBER-GUARD-FXA-999?style=for-the-badge&color=yellow)](https://github.com/ashikurfxa-tech/CYBER-GUARD-FXA-999/stargazers)
 
-**⚡ FXA-999 | OSINT Intelligence Suite | v1.0 | By AshikurFXA ⚡**
+**⚡ FXA-999 | OSINT Intelligence Suite | v1.0 | By 𝐑𝐀𝐊𝐈𝐁-𝐅𝐗𝐀 𝐁𝐃 ⚡**
 
 > ⚠️ **For Educational Purpose Only — অনুমতি ছাড়া ব্যবহার করা ILLEGAL**
 
